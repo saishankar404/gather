@@ -1,0 +1,48 @@
+# Gather
+
+**All your photos. One library.**
+
+Bring Google Takeout exports, folders and loose files together on your Mac. Gather skips exact duplicates, fills in missing dates where possible and verifies the result. Your originals stay put.
+
+[Build for macOS](docs/installation.md) · [Make your first library](docs/usage.md) · [Watch in HD](docs/assets/demo/gather.mp4)
+
+![Gather scanning a Takeout export, a trip folder and individual files, then building and checking a local library](docs/assets/demo/gather.gif)
+
+## One copy of each
+
+The same photo can turn up in several albums, an old backup and a second account. Gather compares the files themselves. It keeps a record of every source, even when several copies become one. Different edits and encodings stay separate.
+
+## From ZIPs to photos
+
+1. **Add sources.** Choose one folder per Takeout export. Add ordinary folders or individual photos and videos too.
+2. **Choose a destination.** Enter the ZIP counts from Google. Decide whether to add missing locations to copies.
+3. **Review the plan.** Check the unique files, duplicates and space required. Nothing goes into the library until you choose **Build library**.
+4. **Open in Finder.** Gather checks the copies and rechecks your originals before publishing the folder. If interrupted, reopen Gather to resume.
+
+[![Preview showing the split between unique files and skipped duplicates, storage needs and location settings](docs/assets/screenshots/preview.png)](docs/assets/screenshots/preview.png)
+
+[Launch](docs/assets/screenshots/launch.png) · [Sources](docs/assets/screenshots/sources.png) · [Scan](docs/assets/screenshots/scan.png) · [Build](docs/assets/screenshots/merge.png) · [Finished library](docs/assets/screenshots/complete.png)
+
+## Build on your Mac
+
+Gather currently runs from a source checkout. Use macOS 26, Swift 6 with the macOS 26 SDK, Python 3.9+ at `/usr/bin/python3` and ExifTool. From the repository folder:
+
+```sh
+brew install exiftool
+zsh Gather/build-gather.sh
+open Gather.app
+```
+
+Already have ExifTool? Skip the first line. **Keep Gather.app in the repository.** It needs the Python files alongside it. [Full setup and removal](docs/installation.md)
+
+## What stays private
+
+Everything runs locally. Gather doesn't sign in, upload or delete cloud photos. It can use matching Takeout details to restore missing dates. Adding locations is optional and existing locations remain. Reports can contain sensitive metadata.
+
+Checksums can't prove that Google exported every item or that a video plays. Keep your originals and another backup. [Read about safety](docs/safety.md) or [troubleshoot a job](docs/troubleshooting.md).
+
+## Under the hood
+
+[Architecture](docs/architecture.md) · [Development and tests](docs/development.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changes](CHANGELOG.md)
+
+Gather uses [ExifTool](https://exiftool.org/) for metadata. Satoshi is used if installed, with a system font fallback. Neither is bundled. No project license has been granted yet.

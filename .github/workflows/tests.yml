@@ -1,0 +1,27 @@
+name: Test Gather
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check dependencies
+        run: |
+          command -v exiftool || brew install exiftool
+          command -v ffmpeg || brew install ffmpeg
+          exiftool -ver
+          ffmpeg -version
+          command -v sips
+          swiftc --version
+          /usr/bin/python3 -c 'import sys; assert sys.version_info >= (3, 9)'
+      - name: Build native app
+        run: zsh Gather/build-gather.sh
+      - name: Run regression suite
+        run: TMPDIR="$PWD" /usr/bin/python3 -m unittest discover -v
+      - name: Check isolated worker
+        run: /usr/bin/python3 smoke.py
