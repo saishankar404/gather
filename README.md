@@ -1,7 +1,4 @@
-<div align="left">
-  <img src="assets/gather-icon-cream.svg" width="44" align="absmiddle" alt="Gather logo" />
-  <strong style="font-size: 32px; vertical-align: middle;">&nbsp;&nbsp;Gather</strong>
-</div>
+<h1><img src="assets/gather-icon-cream.svg" width="52" align="absmiddle" alt="Gather logo" />&nbsp;&nbsp;Gather</h1>
 
 **All your photos. One library.**
 
