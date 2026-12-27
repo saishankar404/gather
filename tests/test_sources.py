@@ -139,7 +139,7 @@ class Sources(unittest.TestCase):
             out=self.build(zips=[z],workers=n)
             self.assertEqual((out/"Checksums.json").read_bytes(),(first/"Checksums.json").read_bytes())
     def test_launcher_extra(self):
-        subprocess.run(["./Merge Takeouts.command","--add",self.old,"--out",self.root],input=b"\nMERGE\n",check=True)
+        subprocess.run(["./scripts/Merge Takeouts.command","--add",self.old,"--out",self.root],input=b"\nMERGE\n",check=True)
         self.assertEqual(len(list(self.root.glob("Merged-*"))),1)
     def test_browser_choices(self):
         with patch("builtins.input",side_effect=["t","f","p","d"]), patch.object(merge,"choose",side_effect=[self.root,self.old]),patch("merge.subprocess.run") as mock:

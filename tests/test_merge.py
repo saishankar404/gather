@@ -213,8 +213,8 @@ class Test(unittest.TestCase):
         self.assertEqual(rows[1]["changes"],["UTC date","GPS"])
     def test_launcher(self):
         self.pair()
-        subprocess.run(["./Merge Takeouts.command",self.a,self.b,self.root],input=b"1\n1\nGPS\nMERGE\n",check=True)
-        subprocess.run(["./Verify Merge.command",next(self.root.glob("Merged-*"))],check=True)
+        subprocess.run(["./scripts/Merge Takeouts.command",self.a,self.b,self.root],input=b"1\n1\nGPS\nMERGE\n",check=True)
+        subprocess.run(["./scripts/Verify Merge.command",next(self.root.glob("Merged-*"))],check=True)
     def test_mixed_set(self):
         self.pair()
         self.put(self.a,{"a.jpg":"new"},2).rename(self.a/"takeout-other-002.zip")

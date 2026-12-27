@@ -24,4 +24,4 @@ jobs:
       - name: Run regression suite
         run: TMPDIR="$PWD" /usr/bin/python3 -m unittest discover -v
       - name: Check isolated worker
-        run: /usr/bin/python3 smoke.py
+        run: PYTHONPATH=engine /usr/bin/python3 tests/smoke.py

@@ -6,7 +6,7 @@ Keep the original files, unfinished folder and hidden checkpoint intact. Let the
 
 | Symptom | Likely cause and next step |
 | --- | --- |
-| Swift build fails or the app won't launch | Check `swiftc --version` and the macOS SDK. [Rebuild from source](installation.md) in a writable checkout. Keep Gather.app beside Gather/ and merge.py. |
+| Swift build fails or the app won't launch | Check `swiftc --version` and the macOS SDK. [Rebuild from source](installation.md) in a writable checkout. Keep Gather.app beside Gather/ and engine/. |
 | Worker unavailable or ExifTool required | Run `/usr/bin/python3 --version` and `exiftool -ver`. Install the missing dependency. Finder doesn't inherit interactive shell aliases. |
 | ZIP count differs or numbering fails | Compare the original download list, filenames and counts. Finish all downloads. Separate different exports. Don't rename parts to fill gaps. |
 | Invalid selection | Avoid links, partial downloads, Photos packages, previous results and ZIPs inside ordinary folders. Select narrower folders and a separate destination. |

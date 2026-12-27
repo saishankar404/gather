@@ -30,4 +30,4 @@ flowchart TD
     H -->|Checks pass| I[Publish new folder]
 ```
 
-[merge.py](../merge.py) coordinates the pipeline. [local_inputs.py](../local_inputs.py) validates local selections. [transfer.py](../transfer.py) fingerprints archives and checks partial copies. [resume.py](../resume.py) locks the checkout and validates checkpoint records. [progress.py](../progress.py) supplies measured phase data and overall estimates to the terminal or GUI. Both launch paths share the journal and `continue_job`. The CLI remains usable without Swift.
+[merge.py](../engine/merge.py) coordinates the pipeline. [local_inputs.py](../engine/local_inputs.py) validates local selections. [transfer.py](../engine/transfer.py) fingerprints archives and checks partial copies. [resume.py](../engine/resume.py) locks the checkout and validates checkpoint records. [progress.py](../engine/progress.py) supplies measured phase data and overall estimates to the terminal or GUI. Both launch paths share the journal and `continue_job`. The CLI remains usable without Swift.

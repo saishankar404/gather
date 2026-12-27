@@ -5,6 +5,9 @@ from contextlib import closing
 
 wire, sys.stdout = sys.stdout, sys.stderr
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[1]
+if (ROOT / "engine").is_dir():
+    sys.path.insert(0, str(ROOT / "engine"))
 import merge, resume, progress
 
 write_lock = threading.Lock()

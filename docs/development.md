@@ -8,7 +8,7 @@ Use a fresh clone with no active jobs. Follow [installation](installation.md), t
 brew install ffmpeg
 zsh Gather/build-gather.sh
 TMPDIR="$PWD" /usr/bin/python3 -m unittest discover -v
-/usr/bin/python3 smoke.py
+PYTHONPATH=engine /usr/bin/python3 tests/smoke.py
 ```
 
 The suite exercises the real launchers. Never run it in a checkout with a personal checkpoint. The smoke test copies the worker into a temporary directory and generates its own inputs. Optional stress scripts are separate. Read them before running as some simulate tens of gigabytes of data.

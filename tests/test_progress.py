@@ -199,7 +199,7 @@ class Launchers(unittest.TestCase):
         project=Path(__file__).resolve().parent
         with tempfile.TemporaryDirectory(dir=project) as tmp:
             root=Path(tmp)
-            for name in ("merge.py","progress.py","local_inputs.py","resume.py","transfer.py","Merge Takeouts.command","Verify Merge.command"):
+            for name in ("engine/merge.py","engine/progress.py","engine/local_inputs.py","engine/resume.py","engine/transfer.py","scripts/Merge Takeouts.command","scripts/Verify Merge.command"):
                 shutil.copy2(project/name,root)
             def run(*args,reply=b"",code=0):
                 master,slave=pty.openpty()
@@ -231,7 +231,7 @@ class Launchers(unittest.TestCase):
             with zipfile.ZipFile(root/"takeout"/"part-001.zip","w") as z:
                 z.writestr("folder/one.raw",b"first")
                 z.writestr("folder/two.raw",bytes(2000001))
-            text=run("./Merge Takeouts.command","--takeout","takeout","--add","old","--out","out",reply=b"1\n\nMERGE\n")
+            text=run("./scripts/Merge Takeouts.command","--takeout","takeout","--add","old","--out","out",reply=b"1\n\nMERGE\n")
             for label in ("Scan ZIP","Scan folder","Merge","Verify","Originals"):
                 self.assertIn(label+" done",text)
             self.assertIn("100% 3/3 files",text)
@@ -240,10 +240,10 @@ class Launchers(unittest.TestCase):
             self.assertEqual(text.count("100%  ETA 0s"),1)
             self.assertLess(text.index("Originals done"),text.index("100%  ETA 0s"))
             folder=next((root/"out").glob("Merged-*"))
-            standalone=run("./Verify Merge.command",folder)
+            standalone=run("./scripts/Verify Merge.command",folder)
             self.assertIn("100% 8/8 files",standalone)
             self.assertNotIn("Overall",standalone)
             next((folder/"Library").iterdir()).write_bytes(b"corruption")
-            text=run("./Verify Merge.command",folder,code=1)
+            text=run("./scripts/Verify Merge.command",folder,code=1)
             self.assertIn("Verify stopped",text)
             self.assertNotIn("Verify done",text)

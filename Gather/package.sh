@@ -50,7 +50,7 @@ tar -xzf "$cache/exiftool.tar.gz" -C "$temp" exiftool-13.68/{lib,exiftool,LICENS
 mv "$temp/exiftool-13.68" "$res/ExifTool"
 cp "$cache/Artistic" "$res/ExifTool/"
 cp LICENSE "$res/"
-cp merge.py resume.py transfer.py progress.py local_inputs.py "$res/"
+cp engine/merge.py engine/resume.py engine/transfer.py engine/progress.py engine/local_inputs.py "$res/"
 cp Gather/gui_bridge.py "$res/Gather/"
 cat > "$res/Notices.txt" <<'NOTICE'
 Gather is distributed under the MIT license in LICENSE.
