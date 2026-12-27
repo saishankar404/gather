@@ -1,6 +1,9 @@
-<p align="center"><img src="assets/gather-icon-cream.svg" width="96" alt="Gather logo" /></p>
-
-# Gather
+<table>
+  <tr>
+    <td valign="middle"><img src="assets/gather-icon-cream.svg" width="44" alt="Gather logo" /></td>
+    <td valign="middle"><h1>Gather</h1></td>
+  </tr>
+</table>
 
 **All your photos. One library.**
 
@@ -9,6 +12,8 @@ Bring Google Takeout exports, folders and loose files together on your Mac. Gath
 [Build for macOS](docs/installation.md) · [Make your first library](docs/usage.md) · [Watch in HD](docs/assets/demo/gather.mp4)
 
 ![Gather scanning a Takeout export, a trip folder and individual files, then building and checking a local library](docs/assets/demo/gather.gif)
+
+---
 
 ## One copy of each
 
@@ -24,6 +29,8 @@ The same photo can turn up in several albums, an old backup and a second account
 [![Preview showing the split between unique files and skipped duplicates, storage needs and location settings](docs/assets/screenshots/preview.png)](docs/assets/screenshots/preview.png)
 
 [Launch](docs/assets/screenshots/launch.png) · [Sources](docs/assets/screenshots/sources.png) · [Scan](docs/assets/screenshots/scan.png) · [Build](docs/assets/screenshots/merge.png) · [Finished library](docs/assets/screenshots/complete.png)
+
+---
 
 ## Build on your Mac
 
@@ -42,6 +49,8 @@ Already have ExifTool? Skip the first line. **Keep Gather.app in the repository.
 Everything runs locally. Gather doesn't sign in, upload or delete cloud photos. It can use matching Takeout details to restore missing dates. Adding locations is optional and existing locations remain. Reports can contain sensitive metadata.
 
 Checksums can't prove that Google exported every item or that a video plays. Keep your originals and another backup. [Read about safety](docs/safety.md) or [troubleshoot a job](docs/troubleshooting.md).
+
+---
 
 ## Under the hood
 
