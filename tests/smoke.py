@@ -8,13 +8,13 @@ import zipfile
 
 
 def main():
-    source = Path(__file__).resolve().parent
+    source = Path(__file__).resolve().parents[1]
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp).resolve()
         for name in ("Gather", "Export", "Output"):
             (root / name).mkdir()
         for name in ("merge", "resume", "progress", "local_inputs", "transfer", "Gather/gui_bridge"):
-            shutil.copyfile(source / (name + ".py"), root / (name + ".py"))
+            shutil.copyfile((source / "engine" / (name + ".py")) if (source / "engine" / (name + ".py")).exists() else (source / (name + ".py")), root / (name + ".py"))
 
         def run(request, reply=None):
             lines = [json.dumps(request)]

@@ -200,7 +200,7 @@ class Launchers(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=project) as tmp:
             root=Path(tmp)
             for name in ("engine/merge.py","engine/progress.py","engine/local_inputs.py","engine/resume.py","engine/transfer.py","scripts/Merge Takeouts.command","scripts/Verify Merge.command"):
-                shutil.copy2(project/name,root)
+                shutil.copy2(project/name, root / Path(name).name)
             def run(*args,reply=b"",code=0):
                 master,slave=pty.openpty()
                 try:
