@@ -82,11 +82,27 @@ codesign --force -s - "$app"
 codesign --verify --deep --strict "$app"
 ln -s /Applications "$temp/image/Applications"
 name="Gather-$version-universal.dmg"
-cp assets/AppIcon.icns "$temp/image/.VolumeIcon.icns"
+rw_dmg="$temp/rw-$name"
+hdiutil create -quiet -format UDRW -fs HFS+ -volname "Gather $version" -srcfolder "$temp/image" "$rw_dmg"
+attach_plist=$(hdiutil attach -plist -readwrite -noverify -noautoopen "$rw_dmg")
+eval "$(printf '%s' "$attach_plist" | python3 -c '
+import plistlib, shlex, sys
+data = plistlib.loads(sys.stdin.buffer.read())
+dev = mnt = ""
+for item in data.get("system-entities", []):
+    if item.get("mount-point"):
+        dev = item.get("dev-entry", "")
+        mnt = item.get("mount-point", "")
+        break
+print(f"dev={shlex.quote(dev)} mnt={shlex.quote(mnt)}")
+')"
+test -n "$mnt" && test -d "$mnt"
+cp assets/AppIcon.icns "$mnt/.VolumeIcon.icns"
 if command -v SetFile >/dev/null 2>&1; then
-    SetFile -a C "$temp/image"
+    SetFile -a C "$mnt"
 fi
-hdiutil create -quiet -format UDZO -fs HFS+ -volname "Gather $version" -srcfolder "$temp/image" "$temp/$name"
+hdiutil detach -quiet "$dev"
+hdiutil convert -quiet "$rw_dmg" -format UDZO -imagekey zlib-level=9 -o "$temp/$name"
 hdiutil verify -quiet "$temp/$name"
 mv "$temp/$name" "dist/$name"
 (cd dist && shasum -a 256 "$name" > "$name.sha256")
