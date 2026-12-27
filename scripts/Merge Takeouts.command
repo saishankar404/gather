@@ -1,5 +1,11 @@
 #!/bin/zsh
 cd "${0:A:h}" || exit 1
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-cd "$(dirname "$0")/.."
-exec /usr/bin/caffeinate -i /usr/bin/python3 engine/merge.py "$@"
+if [ -f "engine/merge.py" ]; then
+  exec /usr/bin/caffeinate -i /usr/bin/python3 engine/merge.py "$@"
+elif [ -f "../engine/merge.py" ]; then
+  cd .. || exit 1
+  exec /usr/bin/caffeinate -i /usr/bin/python3 engine/merge.py "$@"
+else
+  exec /usr/bin/caffeinate -i /usr/bin/python3 merge.py "$@"
+fi
