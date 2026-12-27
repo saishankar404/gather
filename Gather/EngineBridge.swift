@@ -50,18 +50,32 @@ final class EngineBridge: @unchecked Sendable {
     }
     func start(_ request: Request, receive: @escaping @MainActor @Sendable (Event) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async { [self] in
-            let root = Bundle.main.bundleURL.deletingLastPathComponent()
             let output = Pipe(), errors = Pipe()
+#if STANDALONE
+            let root = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources")
+            process.executableURL = root.appendingPathComponent("runtime/bin/python3")
+            process.arguments = ["-I","-S","-B",root.appendingPathComponent("Gather/gui_bridge.py").path,"--standalone"]
+            process.environment = [
+                "PATH":"/usr/bin:/bin:/usr/sbin:/sbin",
+                "HOME":FileManager.default.homeDirectoryForCurrentUser.path,
+                "TMPDIR":FileManager.default.temporaryDirectory.path,
+                "LANG":"en_US.UTF-8"
+            ]
+            let failure = "Gather couldn’t start its built-in tools. Try copying Gather from the disk image again."
+#else
+            let root = Bundle.main.bundleURL.deletingLastPathComponent()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
             process.arguments = ["-I","-B",root.appendingPathComponent("Gather/gui_bridge.py").path]
-            process.currentDirectoryURL = root
             var env = ProcessInfo.processInfo.environment
             env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
             process.environment = env
+            let failure = "Gather couldn’t start or lost its connection. Check Python 3 and keep Gather with its project files."
+#endif
+            process.currentDirectoryURL = root
             process.standardInput = input
             process.standardOutput = output
             process.standardError = errors
-            var result = Event(event:"error",message:"Gather couldn’t start or lost its connection. Check Python 3 and keep Gather with its project files.")
+            var result = Event(event:"error",message:failure)
             do {
                 try state.withLock {
                     if stopRequested { throw CancellationError() }

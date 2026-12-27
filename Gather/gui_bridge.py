@@ -71,6 +71,12 @@ if __name__ == "__main__":
     try:
         signal.signal(signal.SIGINT, signal.default_int_handler)
         signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT})
+        if sys.argv[1:] == ["--standalone"]:
+            resources = Path(__file__).resolve().parents[1]
+            merge.TOOL = str(resources / "ExifTool" / "exiftool")
+            support = Path.home() / "Library" / "Application Support" / "Gather"
+            support.mkdir(parents=True, exist_ok=True, mode=0o700)
+            resume.STATE = support / ".merge-state"
         request = receive()
         if request["action"] in ("start", "resume", "verify"):
             subprocess.Popen(["/usr/bin/caffeinate", "-i", "-w", str(os.getpid())],
