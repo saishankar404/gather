@@ -45,4 +45,6 @@ Checksums can't prove that Google exported every item or that a video plays. Kee
 
 [Architecture](docs/architecture.md) · [Development and tests](docs/development.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changes](CHANGELOG.md)
 
-Gather uses [ExifTool](https://exiftool.org/) for metadata. Satoshi is used if installed, with a system font fallback. Neither is bundled. No project license has been granted yet.
+Gather uses [ExifTool](https://exiftool.org/) for metadata. Satoshi is used if installed, with a system font fallback. Neither is bundled.
+
+Gather is available under the [MIT License](LICENSE).
