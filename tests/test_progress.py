@@ -196,11 +196,13 @@ class OverallDisplay(unittest.TestCase):
 
 class Launchers(unittest.TestCase):
     def test_terminal_merge_and_verify(self):
-        project=Path(__file__).resolve().parent
+        project=Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory(dir=project) as tmp:
             root=Path(tmp)
             for name in ("engine/merge.py","engine/progress.py","engine/local_inputs.py","engine/resume.py","engine/transfer.py","scripts/Merge Takeouts.command","scripts/Verify Merge.command"):
-                shutil.copy2(project/name, root / Path(name).name)
+                dst = root / name if name.startswith("engine/") else root / Path(name).name
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(project/name, dst)
             def run(*args,reply=b"",code=0):
                 master,slave=pty.openpty()
                 try:
@@ -231,7 +233,7 @@ class Launchers(unittest.TestCase):
             with zipfile.ZipFile(root/"takeout"/"part-001.zip","w") as z:
                 z.writestr("folder/one.raw",b"first")
                 z.writestr("folder/two.raw",bytes(2000001))
-            text=run("./scripts/Merge Takeouts.command","--takeout","takeout","--add","old","--out","out",reply=b"1\n\nMERGE\n")
+            text=run("./Merge Takeouts.command","--takeout","takeout","--add","old","--out","out",reply=b"1\n\nMERGE\n")
             for label in ("Scan ZIP","Scan folder","Merge","Verify","Originals"):
                 self.assertIn(label+" done",text)
             self.assertIn("100% 3/3 files",text)
@@ -240,10 +242,10 @@ class Launchers(unittest.TestCase):
             self.assertEqual(text.count("100%  ETA 0s"),1)
             self.assertLess(text.index("Originals done"),text.index("100%  ETA 0s"))
             folder=next((root/"out").glob("Merged-*"))
-            standalone=run("./scripts/Verify Merge.command",folder)
+            standalone=run("./Verify Merge.command",folder)
             self.assertIn("100% 8/8 files",standalone)
             self.assertNotIn("Overall",standalone)
             next((folder/"Library").iterdir()).write_bytes(b"corruption")
-            text=run("./scripts/Verify Merge.command",folder,code=1)
+            text=run("./Verify Merge.command",folder,code=1)
             self.assertIn("Verify stopped",text)
             self.assertNotIn("Verify done",text)
