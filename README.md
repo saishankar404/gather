@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/gather-icon-cream.svg" width="96" alt="Gather logo" /></p>
+
 # Gather
 
 **All your photos. One library.**
