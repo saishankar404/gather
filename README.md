@@ -1,9 +1,7 @@
-<table>
-  <tr>
-    <td valign="middle"><img src="assets/gather-icon-cream.svg" width="44" alt="Gather logo" /></td>
-    <td valign="middle"><h1>Gather</h1></td>
-  </tr>
-</table>
+<div align="left">
+  <img src="assets/gather-icon-cream.svg" width="44" align="absmiddle" alt="Gather logo" />
+  <strong style="font-size: 32px; vertical-align: middle;">&nbsp;&nbsp;Gather</strong>
+</div>
 
 **All your photos. One library.**
 
