@@ -2,6 +2,10 @@
 
 **All your photos. One library.**
 
+<p>
+  <a href="https://github.com/saishankar404/gather/releases/latest"><img src="assets/get-gather-download.png" height="48" alt="Get Gather — Download for macOS DMG" /></a>
+</p>
+
 Bring Google Takeout exports, folders and loose files together on your Mac. Gather skips exact duplicates, fills in missing dates where possible and verifies the result. Your originals stay put.
 
 [Build for macOS](docs/installation.md) · [Make your first library](docs/usage.md) · [Watch in HD](docs/assets/demo/gather.mp4)

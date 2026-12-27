@@ -50,6 +50,7 @@ tar -xzf "$cache/exiftool.tar.gz" -C "$temp" exiftool-13.68/{lib,exiftool,LICENS
 mv "$temp/exiftool-13.68" "$res/ExifTool"
 cp "$cache/Artistic" "$res/ExifTool/"
 cp LICENSE "$res/"
+cp assets/AppIcon.icns "$res/AppIcon.icns"
 cp engine/merge.py engine/resume.py engine/transfer.py engine/progress.py engine/local_inputs.py "$res/"
 cp Gather/gui_bridge.py "$res/Gather/"
 cat > "$res/Notices.txt" <<'NOTICE'
@@ -67,7 +68,8 @@ cat > "$contents/Info.plist" <<PLIST
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
-<key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
