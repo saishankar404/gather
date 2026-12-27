@@ -82,6 +82,10 @@ codesign --force -s - "$app"
 codesign --verify --deep --strict "$app"
 ln -s /Applications "$temp/image/Applications"
 name="Gather-$version-universal.dmg"
+cp assets/AppIcon.icns "$temp/image/.VolumeIcon.icns"
+if command -v SetFile >/dev/null 2>&1; then
+    SetFile -a C "$temp/image"
+fi
 hdiutil create -quiet -format UDZO -fs HFS+ -volname "Gather $version" -srcfolder "$temp/image" "$temp/$name"
 hdiutil verify -quiet "$temp/$name"
 mv "$temp/$name" "dist/$name"
