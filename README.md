@@ -33,7 +33,9 @@ The same photo can turn up in several albums, an old backup and a second account
 
 ## Build on your Mac
 
-Gather currently runs from a source checkout. Use macOS 26, Swift 6 with the macOS 26 SDK, Python 3.9+ at `/usr/bin/python3` and ExifTool. From the repository folder:
+For the standalone app, [download the latest universal DMG](https://github.com/saishankar404/gather/releases/latest) and drag Gather to Applications. Python and ExifTool are included.
+
+To build from source, use macOS 26, Swift 6 with the macOS 26 SDK, Python 3.9+ at `/usr/bin/python3` and ExifTool. From the repository folder:
 
 ```sh
 brew install exiftool
@@ -55,6 +57,6 @@ Checksums can't prove that Google exported every item or that a video plays. Kee
 
 [Architecture](docs/architecture.md) · [Development and tests](docs/development.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changes](CHANGELOG.md)
 
-Gather uses [ExifTool](https://exiftool.org/) for metadata. Satoshi is used if installed, with a system font fallback. Neither is bundled.
+Gather uses [ExifTool](https://exiftool.org/) for metadata. Satoshi is used if installed, with a system font fallback. The standalone app includes ExifTool. Satoshi is optional.
 
 Gather is available under the [MIT License](LICENSE).

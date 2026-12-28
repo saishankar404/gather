@@ -7,7 +7,7 @@ Use a fresh clone with no active jobs. Follow [installation](installation.md), t
 ```sh
 brew install ffmpeg
 zsh Gather/build-gather.sh
-TMPDIR="$PWD" /usr/bin/python3 -m unittest discover -v
+TMPDIR="$PWD" PYTHONPATH=engine /usr/bin/python3 -m unittest discover -s tests -v
 PYTHONPATH=engine /usr/bin/python3 tests/smoke.py
 ```
 

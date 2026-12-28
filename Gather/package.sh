@@ -3,7 +3,7 @@
 set -eu
 set -o pipefail
 cd "${0:A:h}/.."
-version=1.0.0
+version=1.0.1
 cache=${GATHER_CACHE:-"$HOME/Library/Caches/Gather-build"}
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
@@ -65,7 +65,7 @@ cat > "$contents/Info.plist" <<PLIST
 <key>CFBundleExecutable</key><string>Gather</string>
 <key>CFBundleIdentifier</key><string>local.gather.standalone</string>
 <key>CFBundleName</key><string>Gather</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleVersion</key><string>2</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>

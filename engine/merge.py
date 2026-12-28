@@ -273,6 +273,9 @@ def attach(paths,records):
             yield source,data,hits[0].sha,"matched"
 
 def values(group, issues):
+    # Pre-existing source or pairing issues make the entire match unsafe.
+    # Validation below can instead disqualify just one field.
+    unsafe_match=bool(issues)
     dates,coords=set(),set()
     for item in group:
         for data in item.metadata:
@@ -295,7 +298,7 @@ def values(group, issues):
                 except (KeyError,TypeError,ValueError,OverflowError): issues.add("invalid GPS")
     if len(dates)>1: issues.add("date conflict")
     if len(coords)>1: issues.add("GPS conflict")
-    if issues: return None,None
+    if unsafe_match: return None,None
     return (next(iter(dates)) if len(dates)==1 and "invalid date" not in issues else None,
             next(iter(coords)) if len(coords)==1 and "invalid GPS" not in issues else None)
 
@@ -355,7 +358,7 @@ def repair(exif,path,date,gps,issues):
             if check.read()!=end:
                 issues.add("missing end marker or appended data")
                 return []
-    may_edit=bool((date or gps) and not issues)
+    may_edit=bool(date or gps)
     old=exif.tags(path) if may_edit else exif.inspect(path,False)
     if old.get("FileType")!=EDIT[ext] or any(k in old for k in ("Warning","Error","MotionPhoto","MicroVideo","MotionPhotoVersion","MicroVideoOffset","ContentIdentifier","LivePhotoVideoIndex","EmbeddedVideoType","Trailer","AnimationIterations","AnimationFrames")) or (may_edit and not old.get("ImageDataHash")):
         issues.add("unsupported or unusual media")
@@ -374,7 +377,6 @@ def repair(exif,path,date,gps,issues):
     if any(k.startswith("GPS") and k!="GPSVersionID" for k in old):
         if gps and not matches(old,gps): issues.add("existing GPS differs")
         gps=None
-    if issues: return []
     args,changes=[],[]
     if date:
         if video:

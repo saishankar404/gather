@@ -22,6 +22,6 @@ jobs:
       - name: Build native app
         run: zsh Gather/build-gather.sh
       - name: Run regression suite
-        run: TMPDIR="$PWD" /usr/bin/python3 -m unittest discover -v
+        run: TMPDIR="$PWD" PYTHONPATH=engine /usr/bin/python3 -m unittest discover -s tests -v
       - name: Check isolated worker
         run: PYTHONPATH=engine /usr/bin/python3 tests/smoke.py

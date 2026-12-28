@@ -48,6 +48,35 @@ class Test(unittest.TestCase):
         self.assertIn("GPS conflict",rows[0]["review"])
         self.assertIn("date conflict",rows[0]["review"])
         self.assertIn("unmatched",(out/"Review.txt").read_text())
+    def test_independent_embedded_conflicts(self):
+        for folder,color,tags in (
+            (self.a,"red",["-GPSLatitude=1","-GPSLatitudeRef=N","-GPSLongitude=2","-GPSLongitudeRef=E"]),
+            (self.b,"blue",["-DateTimeOriginal=2010:02:01 00:01:02"])):
+            self.image(color)
+            f=self.root/"img.jpg"
+            subprocess.run(["exiftool","-overwrite_original",*tags,f],check=True)
+            self.put(folder,{"a.jpg":f.read_bytes(),"a.jpg.json":self.metadata()})
+        out,rows=self.build()
+        for row,changes,issue,date,coords in (
+            (rows[0],["UTC date"],"existing GPS differs","2023:11:14 22:13:20",(1,2)),
+            (rows[1],["GPS"],"existing time differs, possibly timezone","2010:02:01 00:01:02",(-12.345,-77.56))):
+            self.assertEqual(row["changes"],changes)
+            self.assertIn(issue,row["review"])
+            tags=json.loads(subprocess.check_output(["exiftool","-j","-n",out/"Library"/row["file"]]))[0]
+            self.assertEqual(tags["DateTimeOriginal"],date)
+            self.assertTrue(merge.matches(tags,coords))
+
+    def test_independent_sidecar_conflicts(self):
+        a,b=self.image(),self.image("blue")
+        for n,folder in enumerate((self.a,self.b)):
+            self.put(folder,{"a.jpg":a,"a.jpg.json":self.metadata(g=n+1),
+                             "b.jpg":b,"b.jpg.json":self.metadata(t=1700000000+n)})
+        _,rows=self.build()
+        self.assertEqual(rows[0]["changes"],["UTC date"])
+        self.assertIn("GPS conflict",rows[0]["review"])
+        self.assertEqual(rows[1]["changes"],["GPS"])
+        self.assertIn("date conflict",rows[1]["review"])
+
     def test_existing(self):
         self.image()
         f=self.root/"img.jpg"
@@ -132,7 +161,8 @@ class Test(unittest.TestCase):
         out,rows=self.build()
         self.assertIn("invalid GPS",rows[1]["review"])
         self.assertIn("x.jpg.json",(out/"Review.txt").read_text())
-        for row in rows:self.assertEqual(row["sha256"],row["output_sha256"])
+        self.assertEqual(rows[0]["sha256"],rows[0]["output_sha256"])
+        self.assertEqual(rows[1]["changes"],["UTC date"])
     def test_unclassified(self):
         pic=self.image()
         self.pair()
