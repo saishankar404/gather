@@ -83,7 +83,7 @@ struct ContentView: View {
         return Double(free)/Double(need)
     }
     var field:Field {
-        Field(screen:m.screen,kinds:m.sources.map{$0.kind.rawValue},values:m.sources.map{m.fractions[$0.root] ?? 0},progress:m.meter.percent.map{Double($0)/100},capacity:capacity,unique:m.stats.unique ?? 0,duplicates:m.stats.duplicates ?? 0)
+        Field(screen:m.screen,kinds:m.sources.map{$0.kind.rawValue},values:m.sources.map{m.fractions[$0.root] ?? 0},progress:m.meter.percent.map{Double($0)/100},capacity:capacity,showSavings:m.screen == .done && (m.stats.skipped ?? 0) > 0)
     }
     var body:some View {
         ZStack(alignment:.topLeading) {
@@ -107,21 +107,20 @@ struct ContentView: View {
                 if Date().timeIntervalSince(activity)>0.25 { activity = Date() } }
             else { mouse = CGPoint(x:-300,y:-300); row = -1 }
         }
-        .onKeyPress(phases:.down) { _ in
+        .onActivityKey {
             idle = false
             activity = Date()
-            return .ignored
         }
         .simultaneousGesture(SpatialTapGesture().onEnded{ origin = $0.location })
         .task(id:activity) {
             try? await Task.sleep(for:.seconds(9))
             if !Task.isCancelled && !reduced { idle = true }
         }
-        .onChange(of:m.screen) { idle = false; activity = Date(); row = -1 }
+        .onValueChange(of:m.screen) { _, _ in idle = false; activity = Date(); row = -1 }
         .frame(maxHeight:.infinity,alignment:.top).ignoresSafeArea()
         // SwiftUI measures the fixed window below the native hidden-titlebar inset.
         .frame(width:Layout.width,height:Layout.height-32)
-        .windowDismissBehavior(m.busy ? .disabled:.enabled)
+        .preventDismissal(while: m.busy)
         .sheet(isPresented:$m.sheet) { JobSheet(m:m) }
         .onAppear { m.run("inspect") }
     }
@@ -184,7 +183,7 @@ struct ContentView: View {
                     sourceRow(i,s)
                 }
             }
-        }.scrollDisabled(n<=4).scrollBounceBehavior(.basedOnSize).frame(width:208,height:listHeight).foregroundStyle(.white).at(16,listTop,1)
+        }.scrollDisabled(n<=4).bounceWhenScrollable().frame(width:208,height:listHeight).foregroundStyle(.white).at(16,listTop,1)
         if scan {
             Text(scanningLabel).monospacedDigit().lineLimit(2).frame(width:118,height:36,alignment:.leading).foregroundStyle(.white).at(24,424,3)
             Button("Cancel"){m.stop()}.buttonStyle(ActionStyle(color:.white)).disabled(m.stopping).keyboardShortcut(.cancelAction).at(148,425,4)
@@ -211,48 +210,10 @@ struct ContentView: View {
             }
         }
     }
-    private func metric(_ value:Int,_ label:String,_ color:Color) -> some View {
-        HStack(alignment:.center,spacing:10) {
-            Rectangle().fill(color).frame(width:10,height:10)
-            Text(value.formatted()).font(type(28).monospacedDigit()).tracking(-0.65)
-            Text(label).font(type(14)).foregroundStyle(Color.ink.opacity(0.8))
-        }.frame(width:320,height:38,alignment:.leading)
-    }
-    private func detail(_ symbol:String,_ title:String,_ note:String) -> some View {
-        HStack(alignment:.top,spacing:10) {
-            Image(systemName:symbol).font(.system(size:15,weight:.medium)).frame(width:20,height:20)
-            VStack(alignment:.leading,spacing:3) {
-                Text(title).font(type(15,true))
-                Text(note).font(type(13)).foregroundStyle(Color.ink.opacity(0.72))
-            }
-        }.frame(width:324,alignment:.leading)
-    }
     @ViewBuilder var preview:some View {
-        let s = m.stats
-        let unique = s.unique ?? 0, copies = s.duplicates ?? 0
-        let unmatched = s.unmatched ?? 0, other = s.other ?? 0
-        let folder = URL(fileURLWithPath:m.spec.parent).lastPathComponent
-        heading("Here’s the plan.",40).at(24,48)
-        HStack(spacing:7) {
-            Image(systemName:"folder").font(.system(size:14))
-            Text(folder.isEmpty ? m.spec.parent:folder).lineLimit(1).truncationMode(.middle)
-        }.frame(width:258,height:26,alignment:.trailing).help(m.spec.parent).at(438,60,1)
-        metric(unique,unique == 1 ? "unique file":"unique files",Color(0x2f7bff)).at(24,112,1)
-        metric(copies,copies == 1 ? "duplicate skipped":"duplicates skipped",Color(0xb2aa9c)).at(372,112,2)
-        detail("internaldrive","\(gb(s.needed)) needed to build","\(gb(s.free)) available at destination").at(24,232,3)
-        detail("square.on.square",copies > 0 ? "\(gb(s.skipped)) left out":"No duplicates to skip","Your originals stay put.").at(372,232,3)
-        detail("calendar","Missing dates","Filled in when a reliable date is available.").at(24,294,4)
-        detail("location","Locations",s.gps == true ? "Add missing locations where possible.":"Keep existing locations only.").at(372,294,4)
-        Divider().frame(width:672).at(24,360,5)
+        PlanSummary(stats:m.stats, destination:m.spec.parent)
         HStack(spacing:8) {
-            if unmatched+other>0 {
-                Image(systemName:"exclamationmark.triangle.fill").foregroundStyle(Color(0xae480f))
-            }
-            Text("Unmatched metadata  \(unmatched.formatted())    ·    Unclassified files  \(other.formatted())")
-                .monospacedDigit()
-        }.foregroundStyle(Color.ink.opacity(0.8)).at(24,374,5)
-        HStack(spacing:8) {
-            Button("Cancel"){m.stop()}.buttonStyle(ActionStyle(color:.white)).keyboardShortcut(.cancelAction)
+            Button("Cancel"){m.stop()}.buttonStyle(PlanCancelStyle()).keyboardShortcut(.cancelAction)
             Button("Build library"){m.build()}.buttonStyle(ActionStyle(color:.hot,width:132)).help("Confirm merge and build the new library")
         }.disabled(m.stopping).frame(width:Layout.width-48,alignment:.trailing).at(24,Layout.actionY,6)
     }
@@ -297,12 +258,12 @@ struct ContentView: View {
                 Text(count == 0 ? "No media flagged.":count == 1 ? "1 file to review.":"\(count.formatted()) files to review.").frame(height:18)
             }.monospacedDigit().foregroundStyle(.white.opacity(0.66)).at(24,188,3)
             if let skipped = m.stats.skipped, skipped > 0 {
-                let a = amount(skipped)
-                VStack(alignment:.leading,spacing:0) {
-                    Text(a.value).font(type(30).monospacedDigit()).tracking(-0.72).frame(height:34)
-                    Text(a.unit+" of copies").frame(height:18)
-                    Text("skipped").frame(height:18)
-                }.at(600,200,4)
+                VStack(alignment:.trailing,spacing:2) {
+                    Text(gb(skipped)).font(type(30).monospacedDigit()).tracking(-0.72)
+                        .lineLimit(1).minimumScaleFactor(0.55)
+                    Text("copies skipped").font(type(13))
+                }.frame(width:108,height:60,alignment:.bottomTrailing)
+                    .accessibilityElement(children:.combine).at(588,396,4)
             }
         }
         HStack(spacing:4) {
@@ -327,7 +288,7 @@ struct ContentView: View {
             let details = Text(message).textSelection(.enabled).frame(maxWidth:.infinity,alignment:.leading).fixedSize(horizontal:false,vertical:true)
             ScrollView {
                 details.onGeometryChange(for:CGFloat.self,of: { $0.size.height }) { messageHeight = $0 }
-            }.frame(height:min(140,messageHeight)).scrollBounceBehavior(.basedOnSize)
+            }.frame(height:min(140,messageHeight)).bounceWhenScrollable()
             HStack(spacing:8) {
                 if resume {
                     if m.report.spec != nil { Button("Resume"){m.run("resume")}.buttonStyle(ActionStyle(color:.hot)) }
@@ -413,7 +374,7 @@ struct JobSheet:View {
                         VStack(spacing:8) {
                             ForEach(counts.indices,id:\.self) { i in zipRow(i) }
                         }
-                    }.frame(height:min(112,CGFloat(counts.count)*40-8)).scrollBounceBehavior(.basedOnSize).padding(.top,4)
+                    }.frame(height:min(112,CGFloat(counts.count)*40-8)).bounceWhenScrollable().padding(.top,4)
                 }
             }
             Divider()
@@ -435,6 +396,56 @@ struct JobSheet:View {
                 }.buttonStyle(ActionStyle(color:.hot,width:108)).keyboardShortcut(.defaultAction).disabled(folder.isEmpty || !valid)
             }.frame(maxWidth:.infinity,alignment:.trailing)
         }.padding(24).frame(width:480).font(type()).foregroundStyle(Color.ink)
-            .background(Color.paper).presentationBackground(Color.paper).preferredColorScheme(.light)
+            .background(Color.paper).paperSheet().preferredColorScheme(.light)
     }
+}
+
+private extension View {
+    @ViewBuilder
+    func preventDismissal(while busy: Bool) -> some View {
+        if #available(macOS 15.0, *) {
+            windowDismissBehavior(busy ? .disabled : .enabled)
+        } else {
+            background(WindowCloseGuard(busy: busy))
+        }
+    }
+}
+
+@available(macOS, obsoleted: 15.0)
+private struct WindowCloseGuard: NSViewRepresentable {
+    let busy: Bool
+
+    final class GuardView: NSView {
+        var busy = false { didSet { updateWindow() } }
+        private var removedClosable = false
+
+        override func viewWillMove(toWindow newWindow: NSWindow?) {
+            restoreWindow()
+            super.viewWillMove(toWindow: newWindow)
+        }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            updateWindow()
+        }
+
+        private func updateWindow() {
+            guard busy else { restoreWindow(); return }
+            // Cover both the close button and the Close menu command.
+            if let window, window.styleMask.contains(.closable) {
+                removedClosable = true
+                window.styleMask.remove(.closable)
+            }
+        }
+
+        private func restoreWindow() {
+            if removedClosable {
+                removedClosable = false
+                window?.styleMask.insert(.closable)
+            }
+        }
+    }
+
+    func makeNSView(context: Context) -> GuardView { GuardView() }
+    func updateNSView(_ view: GuardView, context: Context) { view.busy = busy }
 }

@@ -3,7 +3,7 @@
 set -eu
 set -o pipefail
 cd "${0:A:h}/.."
-version=1.0.1
+version=1.1.0
 cache=${GATHER_CACHE:-"$HOME/Library/Caches/Gather-build"}
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
@@ -65,16 +65,16 @@ cat > "$contents/Info.plist" <<PLIST
 <key>CFBundleExecutable</key><string>Gather</string>
 <key>CFBundleIdentifier</key><string>local.gather.standalone</string>
 <key>CFBundleName</key><string>Gather</string>
-<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleVersion</key><string>3</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
-<key>LSMinimumSystemVersion</key><string>26.0</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
 for arch in arm64 x86_64; do
-    swiftc -swift-version 6 -parse-as-library -O -D STANDALONE -target "$arch-apple-macosx26.0" Gather/*.swift -o "$temp/$arch"
+    swiftc -swift-version 6 -parse-as-library -O -D STANDALONE -target "$arch-apple-macosx13.0" Gather/*.swift -o "$temp/$arch"
 done
 lipo -create "$temp/arm64" "$temp/x86_64" -output "$contents/MacOS/Gather"
 xattr -cr "$app"

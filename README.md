@@ -6,9 +6,11 @@
   <a href="https://github.com/saishankar404/gather/releases/latest"><img src="assets/get-gather-download.png" height="48" alt="Get Gather — Download for macOS DMG" /></a>
 </p>
 
+**[Gather 1.1.0](https://github.com/saishankar404/gather/releases/tag/v1.1.0)** · macOS 13 Ventura or later · Apple silicon and Intel
+
 Bring Google Takeout exports, folders and loose files together on your Mac. Gather skips exact duplicates, fills in missing dates where possible and verifies the result. Your originals stay put.
 
-[Build for macOS](docs/installation.md) · [Make your first library](docs/usage.md) · [Watch in HD](docs/assets/demo/gather.mp4)
+[Install Gather](docs/installation.md) · [Make your first library](docs/usage.md) · [Watch in HD](docs/assets/demo/gather.mp4)
 
 ![Gather scanning a Takeout export, a trip folder and individual files, then building and checking a local library](docs/assets/demo/gather.gif)
 
@@ -31,11 +33,15 @@ The same photo can turn up in several albums, an old backup and a second account
 
 ---
 
-## Build on your Mac
+## What changed in 1.1.0
 
-For the standalone app, [download the latest universal DMG](https://github.com/saishankar404/gather/releases/latest) and drag Gather to Applications. Python and ExifTool are included.
+Gather 1.0.1 required macOS 26. With 1.1.0, you can build a library on a Mac running Ventura or later. The revised plan brings the destination, space estimate and metadata settings together before you approve the merge. The date and location repair rules from 1.0.1 stay the same.
 
-To build from source, use macOS 26, Swift 6 with the macOS 26 SDK, Python 3.9+ at `/usr/bin/python3` and ExifTool. From the repository folder:
+[Download the universal DMG](https://github.com/saishankar404/gather/releases/latest) and drag Gather into Applications. Python and ExifTool are included. The app is ad-hoc signed and not notarized. See [installation and compatibility checks](docs/installation.md) for checksum instructions and tested configurations.
+
+## Build from source
+
+To build from source, use Swift 6 with the macOS 26 SDK, Python 3.9+ at `/usr/bin/python3` and ExifTool. From the repository folder:
 
 ```sh
 brew install exiftool

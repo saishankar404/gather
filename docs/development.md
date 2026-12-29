@@ -36,3 +36,22 @@ Add Photos as a folder and choose Output. Expect one unique file and one duplica
 ## Before release
 
 Build from a clean checkout. Run the suite and smoke test, check links, review staged paths, image metadata, Git authors and dependency notices. Confirm licensing, update the changelog and verify the published branch settings before tagging. CI tests only. It doesn't publish releases.
+
+## Check the universal installer
+
+Ventura provides the single-window SwiftUI scene, window sizing, continuous hover and spatial tap handling Gather uses. Targeting earlier systems would require replacing these interactions. On macOS 13, a window-scoped key monitor and the earlier SwiftUI change handler track activity and transitions. Before 13.3, scrolling uses system elasticity and the sheet draws its background. Before 15, AppKit controls window closing during jobs and blends pixel colors in sRGB.
+
+On an Apple silicon Mac with Rosetta and ffmpeg, run these checks against the mounted release image. The worker uses a temporary home and generated files.
+
+```sh
+zsh Gather/package.sh
+(cd dist && shasum -a 256 -c Gather-1.1.0-universal.dmg.sha256)
+hdiutil attach -readonly -nobrowse dist/Gather-1.1.0-universal.dmg
+app="/Volumes/Gather 1.1.0/Gather.app"
+/usr/bin/python3 tests/check_bundle.py "$app"
+/usr/bin/python3 tests/smoke.py --app "$app" --arch arm64
+/usr/bin/python3 tests/smoke.py --app "$app" --arch x86_64
+hdiutil detach "/Volumes/Gather 1.1.0"
+```
+
+The audit verifies the signature, checks deployment versions and direct library paths, imports Python extensions and runs ExifTool with system Perl. Repeat the worker checks on Ventura with the matching architecture to confirm runtime behavior there. Rosetta tests the Intel slice against the host operating system.
